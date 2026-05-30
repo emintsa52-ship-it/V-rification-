@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vérification des Diplômes et Attestations - Studi</title>
+    <style>
+        :root {
+            --primary-color: #111111;
+            --accent-color: #f3b22e;
+            --success-color: #2e7d32;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --text-muted: #666666;
+            --border-color: #dddddd;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: var(--card-bg);
+            border-bottom: 2px solid var(--accent-color);
+            padding: 15px 20px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: var(--primary-color);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .logo span {
+            color: var(--accent-color);
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .container {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 600px;
+            padding: 35px;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            font-size: 22px;
+            color: var(--primary-color);
+            margin: 0 0 10px 0;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        /* Section Recherche */
+        .search-box {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 20px;
+            font-size: 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent-color);
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #222222;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 10px;
+            line-height: 1.5;
+        }
+
+        /* Animation de chargement */
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(0,0,0,0.1);
+            border-top-color: var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s infinite linear;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Résultats */
+        .result-box {
+            display: none;
+            border-top: 6px solid var(--success-color);
+            padding-top: 20px;
+        }
+
+        .error-box {
+            display: none;
+            border-top: 6px solid #d32f2f;
+            padding-top: 20px;
+            color: #d32f2f;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            background-color: #e8f5e9;
+            color: var(--success-color);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .status-badge::before {
+            content: '✓';
+            margin-right: 8px;
+            font-weight: bold;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            text-align: left;
+        }
+
+        .info-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .info-value.highlight {
+            color: #d32f2f;
+            font-weight: 700;
+        }
+
+        .btn-reset {
+            background-color: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            margin-top: 25px;
+            width: 100%;
+        }
+
+        .btn-reset:hover {
+            background-color: #f1f1f1;
+        }
+
+        .footer-note {
+            margin-top: 35px;
+            font-size: 11px;
+            color: var(--text-muted);
+            text-align: center;
+            line-height: 1.5;
+            border-top: 1px solid #eeeeee;
+            padding-top: 20px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            color: var(--text-muted);
+            background: #f1f1f1;
+        }
+
+        @media (min-width: 480px) {
+            .info-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .full-width {
+                grid-column: span 2;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="#" class="logo" onclick="resetForm()">stu<span>di</span></a>
+    </header>
+
+    <main>
+        <div class="container" id="mainContainer">
+            
+            <div id="searchSection">
+                <h1>Vérification d'Attestation</h1>
+                <div class="subtitle">Saisissez le numéro unique ou le nom complet de l'étudiant pour vérifier l'authenticité du document.</div>
+                
+                <div class="search-box">
+                    <div class="input-wrapper">
+                        <input type="text" id="searchInput" placeholder="Numéro unique ou Nom de l'étudiant" autocomplete="off">
+                    </div>
+                    <button onclick="verifyDocument()">Vérifier le document</button>
+                </div>
+                <div class="hint">
+                    <strong>Options de test valides :</strong><br>
+                    • ATTEST-STUDI-2026-0231<br>
+                    • OWONO MINTSA Evrard Quentin
+                </div>
+            </div>
+
+            <div class="loader" id="loader">
+                <div class="spinner"></div>
+                <div>Recherche dans le registre central de Studi...</div>
+            </div>
+
+            <div class="result-box" id="resultSection">
+                <div style="text-align: center;">
+                    <div class="status-badge">Document Officiel Vérifié</div>
+                </div>
+                
+                <h2 style="font-size: 20px; text-align: center; margin-top: 0;">Attestation de Réussite Authentique</h2>
+                <div class="subtitle" style="margin-bottom: 25px;">ID Vérification : ATTEST-STUDI-2026-0231</div>
+
+                <div class="info-grid">
+                    <div class="info-group full-width">
+                        <div class="info-label">Titulaire</div>
+                        <div class="info-value">OWONO MINTSA Evrard Quentin</div>
+                    </div>
+
+                    <div class="info-group full-width">
+                        <div class="info-label">Diplôme / Certification</div>
+                        <div class="info-value">MBA en Stratégie Digitale</div>
+                    </div>
+
+                    <div class="info-group">
+                        <div class="info-label">Mention</div>
+                        <div class="info-value highlight">Très bien avec félicitations du jury</div>
+                    </div>
+
+                    <div class="info-group">
+                        <div class="info-label">Date d'obtention</div>
+                        <div class="info-value">29 mars 2026</div>
+                    </div>
+
+                    <div class="info-group">
+                        <div class="info-label">Encadreur Professionnel</div>
+                        <div class="info-value">Yvon LEMARCHAL</div>
+                    </div>
+
+                    <div class="info-group">
+                        <div class="info-label">Autorité de Délivrance</div>
+                        <div class="info-value">Pierre Charvet (Directeur Général)</div>
+                    </div>
+                </div>
+
+                <button class="btn-reset" onclick="resetForm()">Nouvelle vérification</button>
+
+                <div class="footer-note">
+                    Cet écran confirme que le document présenté est authentique et correspond exactement aux archives numériques de l'établissement STUDI France.
+                </div>
+            </div>
+
+            <div class="error-box" id="errorSection">
+                <div style="font-size: 40px; margin-bottom: 10px;">⚠️</div>
+                <h3>Aucun document trouvé</h3>
+                <p style="color: var(--text-muted); font-size: 14px;">La recherche ne correspond à aucun document archivé ou étudiant valide dans notre base de données.</p>
+                <button class="btn-reset" onclick="resetForm()">Réessayer</button>
+            </div>
+
+        </div>
+    </main>
+
+    <footer>
+        Siège social : 155 rue de Charonne, 75011 Paris, France | &copy; 2026 Studi - Tous droits réservés.
+    </footer>
+
+    <script>
+        function verifyDocument() {
+            // Nettoyage de la saisie (suppression des espaces superflus à la fin et passage en majuscules)
+            const query = document.getElementById('searchInput').value.trim().toUpperCase();
+            
+            const validId = "ATTEST-STUDI-2026-0231";
+            const validName = "OWONO MINTSA EVRARD QUENTIN";
+            
+            if (query === "") {
+                alert("Veuillez saisir un numéro d'attestation ou un nom.");
+                return;
+            }
+
+            // Masquer la recherche et afficher le chargement
+            document.getElementById('searchSection').style.display = 'none';
+            document.getElementById('loader').style.display = 'block';
+
+            // Simuler un court délai de recherche réseau (1.2 seconde)
+            setTimeout(() => {
+                document.getElementById('loader').style.display = 'none';
+                
+                // Vérification si la saisie correspond à l'ID OU au Nom recherché
+                if (query === validId || query === validName) {
+                    document.getElementById('resultSection').style.display = 'block';
+                    document.getElementById('mainContainer').style.borderTop = "none";
+                } else {
+                    document.getElementById('errorSection').style.display = 'block';
+                    document.getElementById('mainContainer').style.borderTop = "none";
+                }
+            }, 1200);
+        }
+
+        function resetForm() {
+            document.getElementById('searchInput').value = "";
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('errorSection').style.display = 'none';
+            document.getElementById('loader').style.display = 'none';
+            document.getElementById('searchSection').style.display = 'block';
+        }
+
+        // Permet de valider en appuyant sur "Entrée"
+        document.getElementById('searchInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                verifyDocument();
+            }
+        });
+    </script>
+</body>
+</html>
